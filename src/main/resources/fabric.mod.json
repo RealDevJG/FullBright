@@ -3,28 +3,39 @@
 	"id": "devjg-fullbright",
 	"version": "${version}",
 	"name": "Fullbright",
-	"description": "The future of fullbright",
+	"description": "The Future of Fullbright",
 	"authors": [
 		"DevJG"
 	],
 	"contact": {
-		"homepage": "https://discord.gg/b35rQvS"
+		"discord": "https://discord.gg/b35rQvS",
+		"sources": "https://github.com/RealDevJG/FullBright-Fabric"
 	},
 	"license": "MPL-2.0",
-	"icon": "assets/devjg-fullbright/FullBright.jpg",
+	"icon": "assets/devjg-fullbright/Fullbright.png",
 	"environment": "client",
 	"entrypoints": {
-		"main": [
-			"me.devjg.fullbright.Fullbright"
-		]
+		"main": [ "me.devjg.fullbright.Fullbright" ],
+		"modmenu": [ "me.devjg.fullbright.FullbrightMenuModApi" ]
 	},
 	"mixins": [
 		"devjg-fullbright.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.16.12",
-		"minecraft": ">=1.14.0",
+		"fabricloader": ">=0.17.2",
+		"minecraft": "~1.21.8",
 		"java": ">=21",
 		"fabric-api": "*"
+	},
+	"recommends": {
+		"modmenu": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.discord": "https://discord.gg/b35rQvS"
+			},
+			"update_checker": true
+		}
 	}
 }

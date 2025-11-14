@@ -2,10 +2,15 @@
 	"required": true,
 	"package": "me.devjg.fullbright.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [
-		"BypassSettingLimitsMixin"
-	],
+	"refmap": "devjg-fullbright-refmap.json",
 	"injectors": {
 		"defaultRequire": 1
-	}
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	},
+	"client": [
+		"LightmapFullbrightMixin",
+		"BypassSettingLimitsMixin"
+	]
 }

@@ -1,32 +1,31 @@
 package me.devjg.fullbright.common;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 
-import net.minecraft.text.MutableText;
-import net.minecraft.text.PlainTextContent;
-import net.minecraft.text.Text;
-
 public class Utils {
-    public static MutableText getChatPrefix() {
-        return MutableText.of(PlainTextContent.of("§8[§eFullbright§8] "));
+    public static double getTransitionSpeed() {
+        return 3.0 * Settings.transitionDuration / 500;
     }
 
-    public static Text formChatMessage(String appendee) {
-        return getChatPrefix().append(appendee);
+    public static double lerp(double a, double b, double t) {
+        return a * (b - a) * t;
     }
 
-    public static Text formChatMessage(Text appendee) {
-        return getChatPrefix().append(appendee);
+    // TODO: fix this mess of chat utils and just make addChatMessage() and make prefix static const
+    public static void addChatMessage(String message) {
+        Minecraft client = Minecraft.getInstance();
+
+        client.execute(() -> {
+            client.gui.getChat().addMessage(Component.literal(Constants.CHAT_PREFIX + message));
+        });
     }
 
-    public static Text formChatMessage(String... appendees) {
-        MutableText chatMessage = getChatPrefix();
-
-        for (String message : appendees)
-            chatMessage.append(message + " ");
-
-        return chatMessage;
+    public static void addChatMessage(Component message) {
+        addChatMessage(message.toString());
     }
 
     public static URI getUri(String uri) {

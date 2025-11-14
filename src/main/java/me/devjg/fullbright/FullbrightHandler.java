@@ -1,55 +1,84 @@
 package me.devjg.fullbright;
 
-import java.util.List;
-
 import com.llamalad7.mixinextras.lib.apache.commons.tuple.Pair;
-
 import me.devjg.fullbright.common.Settings;
+import me.devjg.fullbright.common.TransitionModeEnum;
 import me.devjg.fullbright.common.Utils;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+
+import java.util.List;
 
 public class FullbrightHandler {
-    private static final MinecraftClient client = MinecraftClient.getInstance();
+    private static final Minecraft CLIENT = Minecraft.getInstance();
 
-    private static final Pair<String, Double> DIMMEST = Pair.of("§4DIMMEST", -0.1);
-    private static final Pair<String, Double> DIM = Pair.of("§cDIM", 3.0);
-    private static final Pair<String, Double> BRIGHT = Pair.of("§eBRIGHT", 6.5);
-    private static final Pair<String, Double> BRIGHTEST = Pair.of("§aBRIGHTEST", 12.0);
-
+    private static final Pair<String, Double> DIMMEST = Pair.of("§4DIMMEST", 0.0);
+    private static final Pair<String, Double> DIM = Pair.of("§cDIM", 0.5);
+    private static final Pair<String, Double> BRIGHT = Pair.of("§eBRIGHT", 1.0);
+    private static final Pair<String, Double> BRIGHTEST = Pair.of("§aBRIGHTEST", 15.0);
     private static final List<Pair<String, Double>> levels = List.of(DIMMEST, DIM, BRIGHT, BRIGHTEST);
-    private static int currentLevel = 0;
 
-    private static Pair<String, Double> getCurrentLevel() {
+    private boolean shouldIncrement;
+    private int currentLevel = 0;
+
+    private Pair<String, Double> getCurrentLevel() {
         return levels.get(currentLevel);
     }
 
-    private static Pair<String, Double> getNextLevel() {
+    private void setNextLevel() {
         currentLevel = (currentLevel + 1) % levels.size();
+    }
+
+    private Pair<String, Double> getNextLevel() {
+        setNextLevel();
         return levels.get(currentLevel);
     }
 
-    private static void instantChange(double toLevel) {
-        client.options.getGamma().setValue(toLevel);
-        client.options.write();
+    private void instantChange(double toLevel) {
+        CLIENT.options.gamma().set(toLevel);
+
+        // TODO: fix this not saving past the default slider limit (brightest mode)
+        CLIENT.options.save();
     }
 
-    private static void keyPressed() {
-        instantChange(getNextLevel().getValue());
+    public TransitionModeEnum getMode() {
+        if (Utils.getTransitionSpeed() == 0)
+            return TransitionModeEnum.INSTANT_MODE;
 
-        if (Settings.notifications) {
-            Text notification = Utils.formChatMessage("§7set to", getCurrentLevel().getKey());
-            client.inGameHud.getChatHud().addMessage(notification);
+        return TransitionModeEnum.GRADUAL_MODE;
+    }
+
+    private void keyPressed() {
+        final TransitionModeEnum currentMode = getMode();
+
+        if (currentMode == TransitionModeEnum.INSTANT_MODE)
+            instantChange(getNextLevel().getValue());
+        else if (currentMode == TransitionModeEnum.GRADUAL_MODE)
+            shouldIncrement = true;
+
+        if (Settings.chatNotifications)
+            Utils.addChatMessage("§7set to " + getCurrentLevel().getKey());
+    }
+
+    private void graduallyChange() {
+        double value = Utils.lerp(CLIENT.options.gamma().get(), getNextLevel().getValue(), Utils.getTransitionSpeed());
+        CLIENT.options.gamma().set(value);
+
+        if (CLIENT.options.gamma().get().doubleValue() == getNextLevel().getValue().doubleValue()) {
+            shouldIncrement = false;
+            CLIENT.options.save();
+            setNextLevel();
         }
     }
 
-    public static void register() {
+    public void register() {
         KeyBindingHelper.registerKeyBinding(Settings.fullbrightKeybind);
-        
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (Settings.fullbrightKeybind.wasPressed())
+            if (shouldIncrement)
+                graduallyChange();
+            else if (Settings.fullbrightKeybind.consumeClick())
                 keyPressed();
         });
     }

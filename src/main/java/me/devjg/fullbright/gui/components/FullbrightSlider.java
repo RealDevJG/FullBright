@@ -1,31 +1,37 @@
 package me.devjg.fullbright.gui.components;
 
-import net.minecraft.client.gui.widget.SliderWidget;
-import net.minecraft.text.Text;
+import me.devjg.fullbright.common.Settings;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.network.chat.Component;
 
-public class FullbrightSlider extends SliderWidget {
-    private String message;
-    private double maxValue;
+public class FullbrightSlider extends AbstractSliderButton {
+    private final String message;
+    private final double maxValue;
 
     public FullbrightSlider(int x, int y, int width, int height, String message, double value, double maxValue) {
-        super(x, y, width, height, Text.literal(message), value);
+        super(x, y, width, height, Component.literal(message), value);
         this.message = message;
         this.maxValue = maxValue;
 
         setMessage(createMessage());
     }
 
-    private Text createMessage() {
-        return Text.of(message + ": " + String.format("%.2f", value * maxValue));
+    private Component createMessage() {
+        return Component.literal(message + ": " + String.format("%.2f", value));
     }
 
     @Override
-    protected void updateMessage() {
+    public void updateMessage() {
         setMessage(createMessage());
     }
 
     @Override
     protected void applyValue() {
-        System.out.println(value * 5);
+        Settings.transitionDuration = value * maxValue;
+    }
+
+    public void setValue(double value) {
+        this.value = value / maxValue;
+        updateMessage();
     }
 }
