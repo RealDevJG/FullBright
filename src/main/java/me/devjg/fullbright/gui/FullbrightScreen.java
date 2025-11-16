@@ -1,13 +1,10 @@
 package me.devjg.fullbright.gui;
 
 import com.mojang.brigadier.context.CommandContext;
-import me.devjg.fullbright.Fullbright;
-import me.devjg.fullbright.FullbrightHandler;
 import me.devjg.fullbright.common.Constants;
 import me.devjg.fullbright.common.Settings;
-import me.devjg.fullbright.common.TransitionModeEnum;
 import me.devjg.fullbright.common.Utils;
-import me.devjg.fullbright.gui.components.FullbrightSlider;
+import me.devjg.fullbright.gui.components.TransitionDurationSlider;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -19,7 +16,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import org.joml.Matrix3x2fStack;
 
 import java.net.URI;
@@ -33,10 +29,10 @@ public class FullbrightScreen extends Screen {
     public Button notificationsButton;
     public Button discordButton;
 
-    public FullbrightSlider transitionDurationSlider;
+    public TransitionDurationSlider transitionDurationSlider;
 
     public FullbrightScreen(Screen screen) {
-        super(Component.literal("Fullbright"));
+        super(Component.literal("DevJG's Fullbright"));
     }
 
     @Override
@@ -44,26 +40,26 @@ public class FullbrightScreen extends Screen {
         final int cornerButtonSizes = 100;
         final int centreButtonSizes = 150;
 
-        transitionDurationSlider = new FullbrightSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 9, centreButtonSizes, 20, "Transition Duration", 0.0, 5.0);
+        transitionDurationSlider = new TransitionDurationSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 20, centreButtonSizes, 20, "devjg-fullbright.text.durationSlider", 0.0, 5.0);
         transitionDurationSlider.setValue(Settings.transitionDuration);
-        transitionDurationSlider.setTooltip(Tooltip.create(Component.literal("Choose how quickly you transition between brightness levels")));
+        transitionDurationSlider.setTooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.transitionDurationSlider")));
 
-        changeWithLightLevelButton = Button.builder(Component.literal("Change w/ Light Level: false"), this::onChangeWithLightLevelButton)
+        changeWithLightLevelButton = Button.builder(Component.translatable("devjg-fullbright.text.changeWithLightLevelButton", "false"), this::onChangeWithLightLevelButton)
             .size(centreButtonSizes, 20)
-            .pos(this.width/2 - centreButtonSizes/2, height/2 + 13)
-            .tooltip(Tooltip.create(Component.literal("Enable this to automatically change brightness depending on light level")))
+            .pos(this.width/2 - centreButtonSizes/2, height/2 + 2)
+            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.changeWithLightLevelButton")))
             .build();
 
-        notificationsButton = Button.builder(notificationText(), this::onNotificationButton)
+        notificationsButton = Button.builder(getNotificationText(), this::onNotificationButton)
             .size(cornerButtonSizes, 20)
             .pos(width - cornerButtonSizes - 2, height - 44)
-            .tooltip(Tooltip.create(Component.literal("Enable Fullbright notifications in chat")))
+            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.notificationsButton")))
             .build();
 
-        discordButton = Button.builder(Component.literal("Discord"), this::onDiscordButton)
+        discordButton = Button.builder(Component.translatable("devjg-fullbright.text.discord"), this::onDiscordButton)
             .size(cornerButtonSizes, 20)
             .pos(width - cornerButtonSizes - 2, height - 22)
-            .tooltip(Tooltip.create(Component.literal("Click here to join the discord")))
+            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.discordButton")))
             .build();
 
         addRenderableWidget(transitionDurationSlider);
@@ -82,32 +78,21 @@ public class FullbrightScreen extends Screen {
         context.drawCenteredString(font, "The Future Of", width/4, 3, FONT_COLOUR);
         context.drawCenteredString(font, "Fullbright", width/4, 4 + font.lineHeight, FONT_COLOUR);
         matrices.popMatrix();
-
-        final String modeString = getModeString();
-        context.drawCenteredString(font, "Mode: " + modeString, width/2, height/2 - this.font.lineHeight*2 - 2, FONT_COLOUR);
-	}
-
-    private String getModeString() {
-        FullbrightHandler fullbrightHandler = Fullbright.get().getFullbrightHandler();
-
-        if (fullbrightHandler.getMode() == TransitionModeEnum.INSTANT_MODE)
-            return "INSTANT";
-
-        return "GRADUAL";
     }
 
     private void onNotificationButton(Button button) {
         Settings.chatNotifications = !Settings.chatNotifications;
-        notificationsButton.setMessage(notificationText());
+        notificationsButton.setMessage(getNotificationText());
     }
 
     private void onDiscordButton(Button button) {
-        URI discordUri = Utils.getUri(Constants.DISCORD_LINK);
+        URI discordUri = Utils.getUri(Constants.DISCORD_LINK.getString());
 
-        Component discordLink = Component.literal("§7§nClick here to join the Discord!")
-            .setStyle(Style.EMPTY
+        Component discordLink = Component.translatable("devjg-fullbright.chat.discordMessage")
+            .withStyle(style -> style
                 .withClickEvent(new ClickEvent.OpenUrl(discordUri))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal(Constants.DISCORD_LINK))));
+                .withHoverEvent(new HoverEvent.ShowText(Constants.DISCORD_LINK))
+            );
 
         Utils.addChatMessage(discordLink);
         onClose();
@@ -117,8 +102,8 @@ public class FullbrightScreen extends Screen {
 
     }
 
-    private static Component notificationText() {
-        return Component.literal("Notifications: " + Settings.chatNotifications);
+    private static Component getNotificationText() {
+        return Component.translatable("devjg-fullbright.text.chatNotificationsButton", Settings.chatNotifications);
     }
 
     public static int openGui(CommandContext<FabricClientCommandSource> context) {

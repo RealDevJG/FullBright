@@ -4,7 +4,6 @@ import me.devjg.fullbright.commands.FullbrightCommand;
 import me.devjg.fullbright.gui.FullbrightScreen;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,27 +12,33 @@ public class Fullbright implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static Fullbright INSTANCE;
-    private FullbrightHandler fullbrightHandler;
+    private FullbrightManager fullbrightManager;
 
     @Override
     public void onInitialize() {
         LOGGER.info("Loading DevJG's FullBright Mod");
 
         INSTANCE = this;
-        fullbrightHandler = new FullbrightHandler();
+        fullbrightManager = new FullbrightManager();
 
         FullbrightScreen.register();
-        fullbrightHandler.register();
+        fullbrightManager.register();
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             FullbrightCommand.register(dispatcher);
         });
 
+        // TODO: add lightmap overrides for texture pack users (maybe won't work with good performance with gradual brightness change feature)
 //        ClientTickEvents.END_CLIENT_TICK.register(client -> {
 //            if (!applied && client.player != null) {
 //                client.gameRenderer.lightTexture().turnOnLightLayer();
 //                applied = true;
 //            }
+//        });
+
+        // TODO: preparation for saving mod settings as client closes to avoid constant writes for every slider change or fullbright toggle
+//        ClientLifecycleEvents.CLIENT_STOPPING.register((client) -> {
+//
 //        });
     }
 
@@ -41,7 +46,7 @@ public class Fullbright implements ModInitializer {
         return INSTANCE;
     }
 
-    public FullbrightHandler getFullbrightHandler() {
-        return fullbrightHandler;
+    public FullbrightManager getFullbrightManager() {
+        return fullbrightManager;
     }
 }

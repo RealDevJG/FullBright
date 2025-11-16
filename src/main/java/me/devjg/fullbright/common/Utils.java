@@ -7,25 +7,16 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 public class Utils {
-    public static double getTransitionSpeed() {
-        return 3.0 * Settings.transitionDuration / 500;
-    }
-
     public static double lerp(double a, double b, double t) {
-        return a * (b - a) * t;
-    }
-
-    // TODO: fix this mess of chat utils and just make addChatMessage() and make prefix static const
-    public static void addChatMessage(String message) {
-        Minecraft client = Minecraft.getInstance();
-
-        client.execute(() -> {
-            client.gui.getChat().addMessage(Component.literal(Constants.CHAT_PREFIX + message));
-        });
+        return a + (b - a) * t;
     }
 
     public static void addChatMessage(Component message) {
-        addChatMessage(message.toString());
+        Minecraft client = Minecraft.getInstance();
+
+        client.execute(() -> {
+            client.gui.getChat().addMessage(Constants.CHAT_PREFIX.copy().append(message));
+        });
     }
 
     public static URI getUri(String uri) {
@@ -35,5 +26,10 @@ public class Utils {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public static float speedInSlowDownSpeedOut(float t) {
+        final float a = 0.6f;
+        return (float)(t + (a / (2f * Math.PI)) * Math.sin(2f * Math.PI * t));
     }
 }

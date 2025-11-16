@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LightTexture.class)
 public class LightmapFullbrightMixin {
-    // Stop lightmap from adjusting on its own
+    // TODO: Stop lightmap from adjusting on its own (this works but need to integrate it using a button in the gui)
     @Inject(method = "updateLightTexture", at = @At("HEAD"), cancellable = true)
     private void onUpdateLightTexture(float delta, CallbackInfo ci) {
 //        ci.cancel();
