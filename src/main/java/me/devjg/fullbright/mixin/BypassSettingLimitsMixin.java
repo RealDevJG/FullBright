@@ -10,6 +10,7 @@ import java.util.Optional;
 
 @Mixin(OptionInstance.UnitDouble.class)
 public class BypassSettingLimitsMixin {
+	// Allows gamma values to be saved that usually wouldn't
 	@Inject(at = @At("HEAD"), method = "validateValue", cancellable = true)
 	public void bypassValidation(Double value, CallbackInfoReturnable<Optional<Double>> cir) {
 		cir.setReturnValue(Optional.of(value));

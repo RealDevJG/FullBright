@@ -1,10 +1,14 @@
 package me.devjg.fullbright.gui;
 
 import com.mojang.brigadier.context.CommandContext;
+import me.devjg.fullbright.Fullbright;
+import me.devjg.fullbright.FullbrightManager;
 import me.devjg.fullbright.common.Constants;
-import me.devjg.fullbright.common.Settings;
+import me.devjg.fullbright.config.Settings;
 import me.devjg.fullbright.common.Utils;
 import me.devjg.fullbright.gui.components.TransitionDurationSlider;
+import me.devjg.fullbright.strategies.ChangeWithLightLevel;
+import me.devjg.fullbright.strategies.ManualLevels;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -25,7 +29,7 @@ public class FullbrightScreen extends Screen {
     private static final int FONT_COLOUR = 0xAC829FFF;
     public static boolean show = false;
 
-    public Button changeWithLightLevelButton;
+    public Button autoBrightnessButton;
     public Button notificationsButton;
     public Button discordButton;
 
@@ -40,30 +44,30 @@ public class FullbrightScreen extends Screen {
         final int cornerButtonSizes = 100;
         final int centreButtonSizes = 150;
 
-        transitionDurationSlider = new TransitionDurationSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 20, centreButtonSizes, 20, "devjg-fullbright.text.durationSlider", 0.0, 5.0);
+        transitionDurationSlider = new TransitionDurationSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 20, centreButtonSizes, 20, "devjg-fullbright.text.transitionDurationSlider", 0.0, 10.0);
         transitionDurationSlider.setValue(Settings.transitionDuration);
         transitionDurationSlider.setTooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.transitionDurationSlider")));
 
-        changeWithLightLevelButton = Button.builder(Component.translatable("devjg-fullbright.text.changeWithLightLevelButton", "false"), this::onChangeWithLightLevelButton)
+        autoBrightnessButton = Button.builder(getAutoBrightnessText(), this::onAutoBrightnessButton)
             .size(centreButtonSizes, 20)
             .pos(this.width/2 - centreButtonSizes/2, height/2 + 2)
-            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.changeWithLightLevelButton")))
+            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.autoBrightnessButton")))
             .build();
 
         notificationsButton = Button.builder(getNotificationText(), this::onNotificationButton)
             .size(cornerButtonSizes, 20)
             .pos(width - cornerButtonSizes - 2, height - 44)
-            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.notificationsButton")))
+            .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.chatNotificationsButton")))
             .build();
 
-        discordButton = Button.builder(Component.translatable("devjg-fullbright.text.discord"), this::onDiscordButton)
+        discordButton = Button.builder(Component.translatable("devjg-fullbright.text.discordButton"), this::onDiscordButton)
             .size(cornerButtonSizes, 20)
             .pos(width - cornerButtonSizes - 2, height - 22)
             .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.discordButton")))
             .build();
 
         addRenderableWidget(transitionDurationSlider);
-        addRenderableWidget(changeWithLightLevelButton);
+        addRenderableWidget(autoBrightnessButton);
         addRenderableWidget(notificationsButton);
         addRenderableWidget(discordButton);
     }
@@ -98,8 +102,20 @@ public class FullbrightScreen extends Screen {
         onClose();
     }
 
-    private void onChangeWithLightLevelButton(Button button) {
+    private void onAutoBrightnessButton(Button button) {
+        Settings.changeWithLightLevel = !Settings.changeWithLightLevel;
+        autoBrightnessButton.setMessage(getAutoBrightnessText());
 
+        FullbrightManager fullbrightManager = Fullbright.get().getFullbrightManager();
+
+        if (Settings.changeWithLightLevel)
+            fullbrightManager.setStrategy(ChangeWithLightLevel::new);
+        else
+            fullbrightManager.setStrategy(ManualLevels::new);
+    }
+
+    private static Component getAutoBrightnessText() {
+        return Component.translatable("devjg-fullbright.text.autoBrightnessButton", Settings.changeWithLightLevel);
     }
 
     private static Component getNotificationText() {
