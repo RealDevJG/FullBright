@@ -15,7 +15,7 @@ public class Settings {
 
         settings.chatNotifications = true;
         settings.autoBrightness = false;
-        settings.transitionDuration = 0.60;
+        settings.transitionDuration = 1.0;
 
         return settings;
     }
@@ -24,7 +24,7 @@ public class Settings {
         ValidationResult status = ValidationResult.VALID_AND_UNCHANGED;
 
         if (transitionDuration < 0 || Double.isNaN(transitionDuration) || Double.isInfinite(transitionDuration)) {
-            transitionDuration = 0.60;
+            transitionDuration = 1.0;
             status = ValidationResult.FIXED_AN_OPTION_WITH_DEFAULTS;
         }
 
