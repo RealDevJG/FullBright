@@ -1,16 +1,17 @@
 package me.devjg.fullbright.strategies;
 
 import com.llamalad7.mixinextras.lib.apache.commons.tuple.Pair;
+import me.devjg.fullbright.Fullbright;
 import me.devjg.fullbright.FullbrightManager;
 import me.devjg.fullbright.common.Animator;
-import me.devjg.fullbright.config.Settings;
 import me.devjg.fullbright.common.Utils;
+import me.devjg.fullbright.config.Settings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-public class ManualLevels implements IBrightnessChanger {
+public class ManualBrightness implements IBrightnessChanger {
     private static final Pair<String, Double> DIMMEST = Pair.of("§4DIMMEST", 0.0);
     private static final Pair<String, Double> DIM = Pair.of("§cDIM", 0.5);
     private static final Pair<String, Double> BRIGHT = Pair.of("§eBRIGHT", 1.0);
@@ -18,16 +19,15 @@ public class ManualLevels implements IBrightnessChanger {
     private static final List<Pair<String, Double>> levels = List.of(DIMMEST, DIM, BRIGHT, BRIGHTEST);
 
     private final FullbrightManager fullbrightManager;
+    private final Settings settings;
 
     private Animator brightnessAnimator;
     private int currentLevelIndex = 0;
     private double previousGammaValue;
 
-    public ManualLevels(FullbrightManager fullbrightManager) {
+    public ManualBrightness(FullbrightManager fullbrightManager) {
         this.fullbrightManager = fullbrightManager;
-
-        // TODO set currentLevelIndex to the closest level to the current gamma value AND previousGammaValue to the exact current gamma value
-        previousGammaValue = Minecraft.getInstance().options.gamma().get();
+        settings = Fullbright.get().getConfig().getSettings();
     }
 
     @Override
@@ -49,6 +49,12 @@ public class ManualLevels implements IBrightnessChanger {
         brightnessAnimator.resetElapsedTime();
     }
 
+    @Override
+    public void onReady() {
+        // TODO set currentLevelIndex to the closest level to the current gamma value AND previousGammaValue to the exact current gamma value
+        previousGammaValue = Minecraft.getInstance().options.gamma().get();
+    }
+
     private void setNextTargetLevel() {
         currentLevelIndex = (currentLevelIndex + 1) % levels.size();
     }
@@ -59,7 +65,7 @@ public class ManualLevels implements IBrightnessChanger {
 
         setNextTargetLevel();
 
-        if (Settings.chatNotifications)
+        if (settings.chatNotifications)
             Utils.addChatMessage(Component.translatable("devjg-fullbright.chat.newBrightnessSet", levels.get(currentLevelIndex).getKey()));
     }
 

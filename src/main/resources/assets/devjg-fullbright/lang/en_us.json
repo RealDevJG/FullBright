@@ -1,5 +1,5 @@
 {
-    "devjg-fullbright.controls.category": "test",
+    "key.category.devjg.mods": "DevJG's Mods",
     "devjg-fullbright.controls.cycleBrightnessKeyName": "Cycle Brightness",
     "devjg-fullbright.chat.discordMessage": "§7§nClick here to join the Discord!",
     "devjg-fullbright.chat.newBrightnessSet": "§7set to %1$s",
@@ -8,7 +8,7 @@
     "devjg-fullbright.text.chatNotificationsButton": "Notifications: %1$s",
     "devjg-fullbright.text.discordButton": "Discord",
     "devjg-fullbright.tooltip.transitionDurationSlider": "Choose how quickly you transition between brightness levels (in seconds)",
-    "devjg-fullbright.tooltip.autoBrightnessButton": "Enable this to automatically change brightness depending on light level",
+    "devjg-fullbright.tooltip.autoBrightnessButton": "Enable this to automatically change brightness depending on light level (Higher transition durations above 5.0 recommended)",
     "devjg-fullbright.tooltip.chatNotificationsButton": "Enable Fullbright notifications in chat",
     "devjg-fullbright.tooltip.discordButton": "Click here to join the discord"
 }

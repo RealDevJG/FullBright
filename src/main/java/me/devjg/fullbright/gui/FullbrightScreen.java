@@ -4,15 +4,17 @@ import com.mojang.brigadier.context.CommandContext;
 import me.devjg.fullbright.Fullbright;
 import me.devjg.fullbright.FullbrightManager;
 import me.devjg.fullbright.common.Constants;
-import me.devjg.fullbright.config.Settings;
 import me.devjg.fullbright.common.Utils;
+import me.devjg.fullbright.config.Config;
+import me.devjg.fullbright.config.Settings;
 import me.devjg.fullbright.gui.components.TransitionDurationSlider;
-import me.devjg.fullbright.strategies.ChangeWithLightLevel;
-import me.devjg.fullbright.strategies.ManualLevels;
+import me.devjg.fullbright.strategies.AutoBrightness;
+import me.devjg.fullbright.strategies.ManualBrightness;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -26,8 +28,12 @@ import java.net.URI;
 
 @Environment(EnvType.CLIENT)
 public class FullbrightScreen extends Screen {
-    private static final int FONT_COLOUR = 0xAC829FFF;
     public static boolean show = false;
+    private static final int FONT_COLOUR = 0xAC829FFF;
+
+    private final Screen parent;
+    private final Config config;
+    private final Settings settings;
 
     public Button autoBrightnessButton;
     public Button notificationsButton;
@@ -35,8 +41,12 @@ public class FullbrightScreen extends Screen {
 
     public TransitionDurationSlider transitionDurationSlider;
 
-    public FullbrightScreen(Screen screen) {
+    public FullbrightScreen(Screen parent) {
         super(Component.literal("DevJG's Fullbright"));
+        this.parent = parent;
+
+        config = Fullbright.get().getConfig();
+        settings = config.getSettings();
     }
 
     @Override
@@ -44,17 +54,17 @@ public class FullbrightScreen extends Screen {
         final int cornerButtonSizes = 100;
         final int centreButtonSizes = 150;
 
-        transitionDurationSlider = new TransitionDurationSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 20, centreButtonSizes, 20, "devjg-fullbright.text.transitionDurationSlider", 0.0, 10.0);
-        transitionDurationSlider.setValue(Settings.transitionDuration);
+        transitionDurationSlider = new TransitionDurationSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 20, centreButtonSizes, 20, "devjg-fullbright.text.transitionDurationSlider", 0.0, 6.0);
+        transitionDurationSlider.setValue(settings.transitionDuration);
         transitionDurationSlider.setTooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.transitionDurationSlider")));
 
-        autoBrightnessButton = Button.builder(getAutoBrightnessText(), this::onAutoBrightnessButton)
+        autoBrightnessButton = Button.builder(getAutoBrightnessText(settings.autoBrightness), this::onAutoBrightnessButton)
             .size(centreButtonSizes, 20)
             .pos(this.width/2 - centreButtonSizes/2, height/2 + 2)
             .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.autoBrightnessButton")))
             .build();
 
-        notificationsButton = Button.builder(getNotificationText(), this::onNotificationButton)
+        notificationsButton = Button.builder(getNotificationText(settings.chatNotifications), this::onNotificationButton)
             .size(cornerButtonSizes, 20)
             .pos(width - cornerButtonSizes - 2, height - 44)
             .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.chatNotificationsButton")))
@@ -84,9 +94,19 @@ public class FullbrightScreen extends Screen {
         matrices.popMatrix();
     }
 
+    @Override
+    public void onClose() {
+        config.save();
+
+        if (parent != null)
+            Minecraft.getInstance().setScreen(parent);
+        else
+            super.onClose();
+    }
+
     private void onNotificationButton(Button button) {
-        Settings.chatNotifications = !Settings.chatNotifications;
-        notificationsButton.setMessage(getNotificationText());
+        settings.chatNotifications = !settings.chatNotifications;
+        notificationsButton.setMessage(getNotificationText(settings.chatNotifications));
     }
 
     private void onDiscordButton(Button button) {
@@ -103,23 +123,23 @@ public class FullbrightScreen extends Screen {
     }
 
     private void onAutoBrightnessButton(Button button) {
-        Settings.changeWithLightLevel = !Settings.changeWithLightLevel;
-        autoBrightnessButton.setMessage(getAutoBrightnessText());
+        settings.autoBrightness = !settings.autoBrightness;
+        autoBrightnessButton.setMessage(getAutoBrightnessText(settings.autoBrightness));
 
         FullbrightManager fullbrightManager = Fullbright.get().getFullbrightManager();
 
-        if (Settings.changeWithLightLevel)
-            fullbrightManager.setStrategy(ChangeWithLightLevel::new);
+        if (settings.autoBrightness)
+            fullbrightManager.setStrategy(AutoBrightness::new);
         else
-            fullbrightManager.setStrategy(ManualLevels::new);
+            fullbrightManager.setStrategy(ManualBrightness::new);
     }
 
-    private static Component getAutoBrightnessText() {
-        return Component.translatable("devjg-fullbright.text.autoBrightnessButton", Settings.changeWithLightLevel);
+    private static Component getAutoBrightnessText(boolean value) {
+        return Component.translatable("devjg-fullbright.text.autoBrightnessButton", value);
     }
 
-    private static Component getNotificationText() {
-        return Component.translatable("devjg-fullbright.text.chatNotificationsButton", Settings.chatNotifications);
+    private static Component getNotificationText(boolean value) {
+        return Component.translatable("devjg-fullbright.text.chatNotificationsButton", value);
     }
 
     public static int openGui(CommandContext<FabricClientCommandSource> context) {

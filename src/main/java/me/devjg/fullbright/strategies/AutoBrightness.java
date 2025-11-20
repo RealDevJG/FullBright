@@ -7,12 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.lighting.LightEngine;
 
-public class ChangeWithLightLevel implements IBrightnessChanger {
+public class AutoBrightness implements IBrightnessChanger {
     private final FullbrightManager fullbrightManager;
 
     private Animator brightnessAnimator;
@@ -21,12 +20,12 @@ public class ChangeWithLightLevel implements IBrightnessChanger {
 
     // TODO: make configurable in gui with ability to set back to defaults
     private static final double MAX_GAMMA = 12.0;
-    private static final double NIGHT_SUFURACE_GAMMA = 1.0;
+    private static final double NIGHT_SURFACE_GAMMA = 1.0;
     private static final double MIN_GAMMA = 0.3;
     private static final double EPSILON = 1e-6;
     private static final int SHELTERED_ENOUGH_LIGHT_LEVEL = 12;
 
-    public ChangeWithLightLevel(FullbrightManager fullbrightManager) {
+    public AutoBrightness(FullbrightManager fullbrightManager) {
         this.fullbrightManager = fullbrightManager;
     }
 
@@ -70,7 +69,7 @@ public class ChangeWithLightLevel implements IBrightnessChanger {
         if (!isCurrentlyDarkOutside) {
             newGamma = Mth.map(maxLight, 0, LightEngine.MAX_LEVEL, MAX_GAMMA, MIN_GAMMA);
         } else {
-            double max = (skyLight > SHELTERED_ENOUGH_LIGHT_LEVEL) ? NIGHT_SUFURACE_GAMMA : MAX_GAMMA;
+            double max = (skyLight > SHELTERED_ENOUGH_LIGHT_LEVEL) ? NIGHT_SURFACE_GAMMA : MAX_GAMMA;
             newGamma = Mth.map(blockLight, 0.0, LightEngine.MAX_LEVEL, max, MIN_GAMMA);
         }
 
@@ -94,4 +93,7 @@ public class ChangeWithLightLevel implements IBrightnessChanger {
     private void onAnimationFinished() {
         fullbrightManager.setChangingBrightness(false);
     }
+
+    @Override
+    public void onReady() {}
 }

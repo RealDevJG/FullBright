@@ -8,12 +8,14 @@ import net.minecraft.network.chat.Component;
 public class TransitionDurationSlider extends AbstractSliderButton {
     private final String textTranslationKey;
     private final double maxValue;
+    private final Settings settings;
 
     public TransitionDurationSlider(int x, int y, int width, int height, String textTranslationKey, double value, double maxValue) {
         super(x, y, width, height, Component.translatable(textTranslationKey), value);
 
         this.textTranslationKey = textTranslationKey;
         this.maxValue = maxValue;
+        this.settings = Fullbright.get().getConfig().getSettings();
 
         updateMessage();
     }
@@ -26,11 +28,11 @@ public class TransitionDurationSlider extends AbstractSliderButton {
 
     @Override
     protected void applyValue() {
-        Settings.transitionDuration = value * maxValue;
-        Fullbright.get().getFullbrightManager().setAnimationDuration(Settings.transitionDuration);
+        settings.transitionDuration = value * maxValue;
+        Fullbright.get().getFullbrightManager().setAnimationDuration(settings.transitionDuration);
     }
 
-    // TODO: can make this a reusable slider by providing a setValue strategy into the constructor, but idk if worth it at this point (no plans for more sliders)
+    // TODO: can make this a reusable slider by providing a setValue strategy into the constructor if adding more sliders
     public void setValue(double value) {
         this.value = value / maxValue;
         updateMessage();
