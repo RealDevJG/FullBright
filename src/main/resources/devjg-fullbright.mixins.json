@@ -1,16 +1,16 @@
 {
-	"required": true,
-	"package": "me.devjg.fullbright.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"refmap": "devjg-fullbright-refmap.json",
-	"injectors": {
-		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
-	},
-	"client": [
-		"LightmapFullbrightMixin",
-		"BypassSettingLimitsMixin"
-	]
+    "required": true,
+    "package": "me.devjg.fullbright.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "refmap": "devjg-fullbright-refmap.json",
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "overwrites": {
+        "requireAnnotations": true
+    },
+    "client": [
+        "UnitDoubleMixin",
+        "LightmapFullbrightMixin"
+    ]
 }
