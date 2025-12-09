@@ -1,6 +1,7 @@
 package me.devjg.fullbright.gui.components;
 
 import me.devjg.fullbright.Fullbright;
+import me.devjg.fullbright.common.Utils;
 import me.devjg.fullbright.config.Settings;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
@@ -17,6 +18,7 @@ public class TransitionDurationSlider extends AbstractSliderButton {
         this.maxValue = maxValue;
         this.settings = Fullbright.get().getConfig().getSettings();
 
+        setValue(settings.transitionDuration / maxValue);
         updateMessage();
     }
 
@@ -30,11 +32,5 @@ public class TransitionDurationSlider extends AbstractSliderButton {
     protected void applyValue() {
         settings.transitionDuration = value * maxValue;
         Fullbright.get().getFullbrightManager().setAnimationDuration(settings.transitionDuration);
-    }
-
-    // TODO: can make this a reusable slider by providing a setValue strategy into the constructor if adding more sliders
-    public void setValue(double value) {
-        this.value = value / maxValue;
-        updateMessage();
     }
 }

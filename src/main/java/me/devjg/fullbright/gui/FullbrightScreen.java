@@ -55,7 +55,6 @@ public class FullbrightScreen extends Screen {
         final int centreButtonSizes = 150;
 
         transitionDurationSlider = new TransitionDurationSlider(this.width/2 - centreButtonSizes/2, this.height/2 - 20, centreButtonSizes, 20, "devjg-fullbright.text.transitionDurationSlider", 0.0, 6.0);
-        transitionDurationSlider.setValue(settings.transitionDuration);
         transitionDurationSlider.setTooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.transitionDurationSlider")));
 
         autoBrightnessButton = Button.builder(getAutoBrightnessText(settings.autoBrightness), this::onAutoBrightnessButton)
