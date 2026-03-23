@@ -15,7 +15,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,6 +23,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import org.joml.Matrix3x2fStack;
+import org.jspecify.annotations.NonNull;
 
 import java.net.URI;
 
@@ -82,14 +83,14 @@ public class FullbrightScreen extends Screen {
     }
 
     @Override
-	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		super.render(context, mouseX, mouseY, delta);
-        Matrix3x2fStack matrices = context.pose();
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        Matrix3x2fStack matrices = graphics.pose();
 
         matrices.pushMatrix();
         matrices.scale(2.0f, 2.0f);
-        context.drawCenteredString(font, "The Future Of", width/4, 3, FONT_COLOUR);
-        context.drawCenteredString(font, "Fullbright", width/4, 4 + font.lineHeight, FONT_COLOUR);
+        graphics.centeredText(font, "The Future Of", width/4, 3, FONT_COLOUR);
+        graphics.centeredText(font, "Fullbright", width/4, 4 + font.lineHeight, FONT_COLOUR);
         matrices.popMatrix();
     }
 

@@ -22,13 +22,13 @@
 		"devjg-fullbright.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.17.2",
-		"minecraft": "1.21.11",
-		"java": ">=21",
-		"fabric-api": "*"
+		"fabricloader": ">=0.18.4",
+		"minecraft": "26.1-rc.3",
+		"java": ">=25",
+		"fabric-api": "0.144.0+26.1"
 	},
 	"recommends": {
-		"modmenu": "*"
+		"modmenu": ">=18.0.0-alpha.6"
 	},
 	"custom": {
 		"modmenu": {
