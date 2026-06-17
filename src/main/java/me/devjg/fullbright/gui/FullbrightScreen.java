@@ -99,7 +99,7 @@ public class FullbrightScreen extends Screen {
         config.save();
 
         if (parent != null)
-            Minecraft.getInstance().setScreen(parent);
+            Minecraft.getInstance().gui.setScreen(parent);
         else
             super.onClose();
     }
@@ -150,7 +150,7 @@ public class FullbrightScreen extends Screen {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (FullbrightScreen.show) {
-                client.setScreen(new FullbrightScreen(null));
+                client.gui.setScreen(new FullbrightScreen(null));
                 show = false;
             }
         });

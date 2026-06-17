@@ -15,7 +15,7 @@ public class Utils {
         Minecraft client = Minecraft.getInstance();
 
         client.execute(() -> {
-            client.gui.getChat().addClientSystemMessage(Constants.CHAT_PREFIX.copy().append(message));
+            client.gui.hud.getChat().addClientSystemMessage(Constants.CHAT_PREFIX.copy().append(message));
         });
     }
 
