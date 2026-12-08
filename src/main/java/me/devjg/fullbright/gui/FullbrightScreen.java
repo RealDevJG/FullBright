@@ -23,7 +23,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import org.joml.Matrix3x2fStack;
-import org.jspecify.annotations.NonNull;
 
 import java.net.URI;
 
@@ -42,7 +41,7 @@ public class FullbrightScreen extends Screen {
 
     public TransitionDurationSlider transitionDurationSlider;
 
-    public FullbrightScreen(Screen parent) {
+    public FullbrightScreen(final Screen parent) {
         super(Component.literal("DevJG's Fullbright"));
         this.parent = parent;
 
@@ -51,7 +50,7 @@ public class FullbrightScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         final int cornerButtonSizes = 100;
         final int centreButtonSizes = 150;
 
@@ -59,8 +58,7 @@ public class FullbrightScreen extends Screen {
         transitionDurationSlider.setTooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.transitionDurationSlider")));
 
         autoBrightnessButton = Button.builder(getAutoBrightnessText(settings.autoBrightness), this::onAutoBrightnessButton)
-            .size(centreButtonSizes, 20)
-            .pos(this.width/2 - centreButtonSizes/2, height/2 + 2)
+            .bounds(this.width/2 - centreButtonSizes/2, height/2 + 2, centreButtonSizes, 20)
             .tooltip(Tooltip.create(Component.translatable("devjg-fullbright.tooltip.autoBrightnessButton")))
             .build();
 
@@ -83,8 +81,8 @@ public class FullbrightScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         Matrix3x2fStack matrices = graphics.pose();
 
         matrices.pushMatrix();
